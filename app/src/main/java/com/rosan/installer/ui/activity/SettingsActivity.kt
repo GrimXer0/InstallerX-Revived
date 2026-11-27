@@ -13,15 +13,10 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import com.rosan.installer.R
-import com.rosan.installer.domain.settings.model.preferences.ThemeState
-import com.rosan.installer.domain.settings.provider.ThemeStateProvider
 import com.rosan.installer.framework.packageupdate.SelfUpdateRecoveryManager
 import com.rosan.installer.ui.navigation.InstallerNavContainer
 import com.rosan.installer.ui.theme.InstallerTheme
@@ -48,46 +43,28 @@ class SettingsActivity :
         }
     }
 
-    private val themeStateProvider by inject<ThemeStateProvider>()
     private val selfUpdateRecoveryManager by inject<SelfUpdateRecoveryManager>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        val splashScreen = installSplashScreen()
+        installSplashScreen()
         // Enable edge-to-edge mode for immersive experience
         enableEdgeToEdge()
-
-        var isThemeLoaded = false
-        // Keep splash screen visible until data is safely loaded
-        splashScreen.setKeepOnScreenCondition { !isThemeLoaded }
 
         super.onCreate(savedInstanceState)
         showSelfUpdateSuccess()
         setContent {
-            val uiState by themeStateProvider.themeStateFlow.collectAsStateWithLifecycle(initialValue = ThemeState())
-            isThemeLoaded = uiState.isLoaded
-
-            // Prevent heavy navigation setup until state is ready
-            if (!isThemeLoaded) return@setContent
-
             val layoutInfo = rememberWindowLayoutInfo()
 
             CompositionLocalProvider(
                 LocalWindowLayoutInfo provides layoutInfo,
             ) {
-                InstallerTheme(
-                    themeMode = uiState.themeMode,
-                    paletteStyle = uiState.paletteStyle,
-                    colorSpec = uiState.colorSpec,
-                    useDynamicColor = uiState.useDynamicColor,
-                    seedColor = Color(uiState.seedColor),
-                    useAmoled = uiState.useAmoled,
-                ) {
+                InstallerTheme {
                     Box(
                         modifier = Modifier
                             .fillMaxSize()
                             .background(MaterialTheme.colorScheme.surfaceContainer),
                     ) {
-                        InstallerNavContainer(uiState)
+                        InstallerNavContainer()
                     }
                 }
             }

@@ -264,8 +264,6 @@ dependencies {
     implementation(platform(libs.okhttp.bom))
     implementation(libs.okhttp)
 
-    // monetcompat
-    implementation(libs.monetcompat)
     implementation(libs.androidx.palette)
 
     implementation(libs.focus.api)

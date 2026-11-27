@@ -63,6 +63,7 @@ import com.rosan.installer.core.device.model.Manufacturer
 import com.rosan.installer.core.env.DeviceConfig
 import com.rosan.installer.domain.settings.model.app.NamedPackage
 import com.rosan.installer.domain.settings.model.app.SharedUid
+import com.rosan.installer.domain.settings.model.config.Authorizer
 import com.rosan.installer.domain.settings.model.config.BiometricAuthMode
 import com.rosan.installer.ui.icons.AppIcons
 import com.rosan.installer.ui.navigation.LocalNavigator
@@ -247,41 +248,43 @@ fun InstallerGlobalSettingsPage(useBlur: Boolean, viewModel: InstallerSettingsVi
                 }
             }
 
-            // --- Group 3: Xposed Detection ---
-            item {
-                SegmentedColumn(
-                    title = stringResource(R.string.installer_settings_xposed_detection),
-                ) {
-                    item {
-                        SwitchWidget(
-                            icon = AppIcons.Xposed,
-                            title = stringResource(R.string.config_detect_xposed_module),
-                            description = stringResource(R.string.config_detect_xposed_module_desc),
-                            checked = uiState.detectXposedModule,
-                            onCheckedChange = {
-                                viewModel.dispatch(
-                                    InstallerSettingsAction.ChangeDetectXposedModule(
-                                        it,
-                                    ),
-                                )
-                            },
-                        )
-                    }
+            // --- Group 3: Xposed Detection (Root only) ---
+            if (uiState.authorizer == Authorizer.Root || uiState.authorizer == Authorizer.Customize) {
+                item {
+                    SegmentedColumn(
+                        title = stringResource(R.string.installer_settings_xposed_detection),
+                    ) {
+                        item {
+                            SwitchWidget(
+                                icon = AppIcons.Xposed,
+                                title = stringResource(R.string.config_detect_xposed_module),
+                                description = stringResource(R.string.config_detect_xposed_module_desc),
+                                checked = uiState.detectXposedModule,
+                                onCheckedChange = {
+                                    viewModel.dispatch(
+                                        InstallerSettingsAction.ChangeDetectXposedModule(
+                                            it,
+                                        ),
+                                    )
+                                },
+                            )
+                        }
 
-                    item(animatedVisibility = uiState.detectXposedModule) {
-                        SwitchWidget(
-                            icon = AppIcons.LSPosed,
-                            title = stringResource(R.string.config_quick_open_lsposed),
-                            description = stringResource(R.string.config_quick_open_lsposed_desc),
-                            checked = uiState.quickOpenLSPosed,
-                            onCheckedChange = {
-                                viewModel.dispatch(
-                                    InstallerSettingsAction.ChangeQuickOpenLSPosed(
-                                        it,
-                                    ),
-                                )
-                            },
-                        )
+                        item(animatedVisibility = uiState.detectXposedModule) {
+                            SwitchWidget(
+                                icon = AppIcons.LSPosed,
+                                title = stringResource(R.string.config_quick_open_lsposed),
+                                description = stringResource(R.string.config_quick_open_lsposed_desc),
+                                checked = uiState.quickOpenLSPosed,
+                                onCheckedChange = {
+                                    viewModel.dispatch(
+                                        InstallerSettingsAction.ChangeQuickOpenLSPosed(
+                                            it,
+                                        ),
+                                    )
+                                },
+                            )
+                        }
                     }
                 }
             }

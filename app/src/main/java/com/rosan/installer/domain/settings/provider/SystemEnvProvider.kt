@@ -15,5 +15,4 @@ interface SystemEnvProvider {
     suspend fun authenticateBiometric(isInstaller: Boolean): Boolean
     fun setLauncherAliasEnabled(enabled: Boolean)
     suspend fun getLatestLogUri(): String?
-    fun getWallpaperColorsFlow(): Flow<List<Int>?>
 }

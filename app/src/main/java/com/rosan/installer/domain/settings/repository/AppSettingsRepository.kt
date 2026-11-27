@@ -8,9 +8,6 @@ import com.rosan.installer.domain.settings.model.preferences.AppPreferences
 import kotlinx.coroutines.flow.Flow
 
 enum class StringSetting {
-    ThemeMode,
-    ThemePaletteStyle,
-    ThemeColorSpec,
     Authorizer,
     CustomizeAuthorizer,
     ApplyOrderType,
@@ -18,8 +15,6 @@ enum class StringSetting {
     LabHttpProfile,
     NetworkSourceMode,
     NetworkAppNameSource,
-    PredictiveBackAnimation,
-    PredictiveBackExitDirection,
     GithubUpdateChannel,
     CustomGithubProxyUrl,
     InstallerBiometricAuthMode,
@@ -27,8 +22,6 @@ enum class StringSetting {
 }
 
 enum class IntSetting {
-    ThemeSeedColor,
-    ThemeWallpaperSeedColor,
     ShowMiIslandBlockingInterval,
     NotificationSuccessAutoClearSeconds,
     CloseSessionCountdown,
@@ -39,13 +32,6 @@ enum class BooleanSetting {
     AllowInternetAccess,
     NetworkSourceModeWarningAcknowledged,
     NetworkLoadAppIcon,
-    UiUseBlur,
-    ThemeUseAmoled,
-    ThemeUseDynamicColor,
-    UiUseMiuix,
-    UiUseMiuixOs4,
-    UiUseMiuixMonet,
-    UiUseAppleFloatingBar,
     UiDynColorFollowPkgIcon,
     LiveActivityDynColorFollowPkgIcon,
     ShowLiveActivity,

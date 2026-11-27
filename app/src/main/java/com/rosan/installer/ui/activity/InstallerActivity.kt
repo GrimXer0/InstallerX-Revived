@@ -40,7 +40,6 @@ import com.rosan.installer.domain.session.repository.InstallerSessionManager
 import com.rosan.installer.domain.session.repository.InstallerSessionRepository
 import com.rosan.installer.domain.settings.model.config.Authorizer
 import com.rosan.installer.domain.settings.model.config.ConfigModel
-import com.rosan.installer.domain.settings.provider.ThemeStateProvider
 import com.rosan.installer.domain.settings.repository.AppSettingsRepository
 import com.rosan.installer.domain.settings.repository.BooleanSetting
 import com.rosan.installer.framework.auth.BiometricAuthBridge
@@ -72,7 +71,6 @@ class InstallerActivity :
     }
 
     private val appSettingsRepo by inject<AppSettingsRepository>()
-    private val themeStateProvider: ThemeStateProvider by inject()
     private var disableNotificationOnDismiss = false
 
     private val sessionManager: InstallerSessionManager by inject()
@@ -790,7 +788,7 @@ class InstallerActivity :
                 return@setContent
             }
 
-            InstallerActivityContent(session = session, themeStateProvider = themeStateProvider)
+            InstallerActivityContent(session = session)
         }
     }
 

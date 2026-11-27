@@ -2,6 +2,8 @@
 // Copyright (C) 2023-2026 iamr0s, InstallerX Revived contributors
 package com.rosan.installer.ui.page.main.installer.dialog.inner
 
+import com.rosan.installer.domain.settings.model.config.Authorizer
+
 import android.os.Build
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
@@ -332,6 +334,8 @@ fun installPrepareDialog(viewModel: InstallerViewModel): DialogParams {
 
     // Execute domain logic and map to UI state within the remember block
     val checkAppSignature = settings.checkAppSignature
+    val isRootAuthorizer = config.authorizer == Authorizer.Root || config.authorizer == Authorizer.Customize
+    val effectiveDetectXposedModule = settings.detectXposedModule && isRootAuthorizer
     val installStateResult = remember(
         currentPackage,
         entityToInstall,
@@ -340,7 +344,7 @@ fun installPrepareDialog(viewModel: InstallerViewModel): DialogParams {
         checkAppSignature,
         settings.showSignatureInfoOnMatch,
         settings.showSignatureDetails,
-        settings.detectXposedModule,
+        effectiveDetectXposedModule,
         checkOplusOsdk,
         deviceOplusOsdkVersion,
         installStateUiMapper,
@@ -359,7 +363,7 @@ fun installPrepareDialog(viewModel: InstallerViewModel): DialogParams {
             checkAppSignature = checkAppSignature,
             showSignatureInfoOnMatch = settings.showSignatureInfoOnMatch,
             showSignatureDetails = settings.showSignatureDetails,
-            detectXposedModule = settings.detectXposedModule,
+            detectXposedModule = effectiveDetectXposedModule,
         )
 
         // 2. Map to UI state

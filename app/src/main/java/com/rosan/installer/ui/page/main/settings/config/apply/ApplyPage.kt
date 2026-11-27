@@ -81,6 +81,7 @@ import com.rosan.installer.ui.theme.middleShape
 import com.rosan.installer.ui.theme.rememberMaterial3BlurBackdrop
 import com.rosan.installer.ui.theme.singleShape
 import com.rosan.installer.ui.theme.topShape
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import org.koin.androidx.compose.koinViewModel
 import org.koin.core.parameter.parametersOf
@@ -379,8 +380,10 @@ private fun ItemsWidget(
                 viewModel.dispatch(ApplyViewAction.LoadIcon(app.packageName))
             }
 
-            // Retrieve the dynamically loaded icon from the managed state
-            val iconBitmap = uiState.displayIcons[app.packageName]
+            // Retrieve only this item's dynamically loaded icon so other rows do not recompose
+            val iconBitmap by remember(app.packageName) {
+                viewModel.displayIcons.map { it[app.packageName] }
+            }.collectAsStateWithLifecycle(initialValue = viewModel.displayIcons.value[app.packageName])
 
             ApplyItemWidget(
                 modifier = Modifier.animateItem(

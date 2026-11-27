@@ -21,7 +21,6 @@ import com.rosan.installer.domain.engine.model.source.DataType
 import com.rosan.installer.domain.session.model.ProgressEntity
 import com.rosan.installer.domain.session.repository.InstallerSessionRepository
 import com.rosan.installer.domain.settings.model.config.InstallMode
-import com.rosan.installer.domain.settings.model.preferences.theme.PaletteStyle
 import com.rosan.installer.framework.notification.NotificationHelper
 import com.rosan.installer.util.getErrorMessage
 import kotlin.reflect.KClass
@@ -144,7 +143,7 @@ class ModernNotificationBuilder(
         val seedColorInt = getCurrentSeedColor(progress)
         val dynamicColorScheme = if (preferDynamicColor) {
             seedColorInt?.let { color ->
-                dynamicNotificationColorScheme(keyColor = Color(color), isDark = isDarkTheme, style = PaletteStyle.TonalSpot)
+                dynamicNotificationColorScheme(keyColor = Color(color), isDark = isDarkTheme)
             }
         } else {
             null
@@ -425,27 +424,12 @@ class ModernNotificationBuilder(
         segment
     }
 
-    private fun dynamicNotificationColorScheme(keyColor: Color, isDark: Boolean, style: PaletteStyle): ColorScheme {
-        val mkStyle = when (style) {
-            PaletteStyle.TonalSpot -> MaterialKolorPaletteStyle.TonalSpot
-            PaletteStyle.Neutral -> MaterialKolorPaletteStyle.Neutral
-            PaletteStyle.Vibrant -> MaterialKolorPaletteStyle.Vibrant
-            PaletteStyle.Expressive -> MaterialKolorPaletteStyle.Expressive
-            PaletteStyle.Rainbow -> MaterialKolorPaletteStyle.Rainbow
-            PaletteStyle.FruitSalad -> MaterialKolorPaletteStyle.FruitSalad
-            PaletteStyle.Monochrome -> MaterialKolorPaletteStyle.Monochrome
-            PaletteStyle.Fidelity -> MaterialKolorPaletteStyle.Fidelity
-            PaletteStyle.Content -> MaterialKolorPaletteStyle.Content
-            PaletteStyle.Cmf -> MaterialKolorPaletteStyle.Cmf()
-        }
-
-        return dynamicColorScheme(
-            seedColor = keyColor,
-            isDark = isDark,
-            style = mkStyle,
-            specVersion = ColorSpec.SpecVersion.SPEC_2025,
-        )
-    }
+    private fun dynamicNotificationColorScheme(keyColor: Color, isDark: Boolean): ColorScheme = dynamicColorScheme(
+        seedColor = keyColor,
+        isDark = isDark,
+        style = MaterialKolorPaletteStyle.TonalSpot,
+        specVersion = ColorSpec.SpecVersion.SPEC_2025,
+    )
 
     private fun getCurrentSeedColor(progress: ProgressEntity): Int? {
         if (progress is ProgressEntity.Installing && progress.total > 1) {

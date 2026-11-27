@@ -207,42 +207,44 @@ fun LabPage(useBlur: Boolean, viewModel: LabSettingsViewModel = koinViewModel())
                     }
                 }
             }
-            item {
-                SegmentedColumn(
-                    title = stringResource(R.string.config_authorizer_root),
-                ) {
-                    item {
-                        SwitchWidget(
-                            icon = AppIcons.Root,
-                            title = stringResource(R.string.lab_module_flashing),
-                            description = stringResource(R.string.lab_module_flashing_desc),
-                            checked = uiState.labRootEnableModuleFlash,
-                            onCheckedChange = { isChecking ->
-                                if (isChecking) {
-                                    showRootImplementationDialog.value = true
-                                } else {
-                                    viewModel.dispatch(
-                                        LabSettingsAction.LabChangeRootModuleFlash(
-                                            false,
-                                        ),
-                                    )
-                                }
-                            },
-                        )
-                    }
-                    item(animatedVisibility = uiState.labRootEnableModuleFlash) {
-                        LabRootImplementationWidget(viewModel)
-                    }
-                    item(animatedVisibility = uiState.labRootEnableModuleFlash) {
-                        SwitchWidget(
-                            icon = AppIcons.Terminal,
-                            title = stringResource(R.string.lab_module_flashing_show_art),
-                            description = stringResource(R.string.lab_module_flashing_show_art_desc),
-                            checked = uiState.labRootShowModuleArt,
-                            onCheckedChange = {
-                                viewModel.dispatch(LabSettingsAction.LabChangeRootShowModuleArt(it))
-                            },
-                        )
+            if (uiState.authorizer == Authorizer.Root || uiState.authorizer == Authorizer.Customize) {
+                item {
+                    SegmentedColumn(
+                        title = stringResource(R.string.config_authorizer_root),
+                    ) {
+                        item {
+                            SwitchWidget(
+                                icon = AppIcons.Root,
+                                title = stringResource(R.string.lab_module_flashing),
+                                description = stringResource(R.string.lab_module_flashing_desc),
+                                checked = uiState.labRootEnableModuleFlash,
+                                onCheckedChange = { isChecking ->
+                                    if (isChecking) {
+                                        showRootImplementationDialog.value = true
+                                    } else {
+                                        viewModel.dispatch(
+                                            LabSettingsAction.LabChangeRootModuleFlash(
+                                                false,
+                                            ),
+                                        )
+                                    }
+                                },
+                            )
+                        }
+                        item(animatedVisibility = uiState.labRootEnableModuleFlash) {
+                            LabRootImplementationWidget(viewModel)
+                        }
+                        item(animatedVisibility = uiState.labRootEnableModuleFlash) {
+                            SwitchWidget(
+                                icon = AppIcons.Terminal,
+                                title = stringResource(R.string.lab_module_flashing_show_art),
+                                description = stringResource(R.string.lab_module_flashing_show_art_desc),
+                                checked = uiState.labRootShowModuleArt,
+                                onCheckedChange = {
+                                    viewModel.dispatch(LabSettingsAction.LabChangeRootShowModuleArt(it))
+                                },
+                            )
+                        }
                     }
                 }
             }

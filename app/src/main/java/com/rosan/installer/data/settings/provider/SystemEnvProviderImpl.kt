@@ -12,7 +12,6 @@ import android.os.PowerManager
 import android.provider.Settings
 import androidx.core.content.FileProvider
 import androidx.core.net.toUri
-import com.kieronquinn.monetcompat.core.MonetCompat
 import com.rosan.installer.BuildConfig
 import com.rosan.installer.R
 import com.rosan.installer.domain.settings.provider.SystemEnvProvider
@@ -83,17 +82,4 @@ class SystemEnvProviderImpl(private val context: Context) : SystemEnvProvider {
         val authority = "${BuildConfig.APPLICATION_ID}.fileprovider"
         return@withContext FileProvider.getUriForFile(context, authority, latestLogFile).toString()
     }
-
-    override fun getWallpaperColorsFlow(): Flow<List<Int>?> = flow {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
-            val colors = try {
-                MonetCompat.getInstance().getAvailableWallpaperColors()
-            } catch (e: Exception) {
-                null
-            }
-            emit(colors)
-        } else {
-            emit(null)
-        }
-    }.flowOn(Dispatchers.IO)
 }

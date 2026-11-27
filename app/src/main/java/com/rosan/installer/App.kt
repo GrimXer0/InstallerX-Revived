@@ -2,7 +2,6 @@ package com.rosan.installer
 
 import android.app.Application
 import android.os.Build
-import com.kieronquinn.monetcompat.core.MonetCompat
 import com.rosan.installer.core.crash.CrashHandler
 import com.rosan.installer.core.env.AppConfig
 import com.rosan.installer.di.init.appModules
@@ -19,12 +18,6 @@ class App : Application() {
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
             HiddenApiBypass.addHiddenApiExemptions("")
-        }
-
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
-            MonetCompat.setup(this)
-            MonetCompat.enablePaletteCompat()
-            MonetCompat.getInstance().updateMonetColors()
         }
 
         if (AppConfig.isLogEnabled) {

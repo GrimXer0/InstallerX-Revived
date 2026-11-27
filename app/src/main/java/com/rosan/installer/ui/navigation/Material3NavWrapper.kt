@@ -13,7 +13,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.rosan.installer.R
-import com.rosan.installer.domain.settings.model.preferences.ThemeState
 import com.rosan.installer.domain.settings.repository.ConfigRepository
 import com.rosan.installer.ui.icons.AppIcons
 import com.rosan.installer.ui.page.main.settings.Material3SettingsCompactLayout
@@ -28,7 +27,7 @@ import org.koin.compose.koinInject
 data class NavigationTab(val icon: ImageVector, val label: String)
 
 @Composable
-fun Material3MainPageWrapper(uiState: ThemeState, sharedViewModel: SettingsSharedViewModel) {
+fun Material3MainPageWrapper(sharedViewModel: SettingsSharedViewModel) {
     val sharedState by sharedViewModel.state.collectAsStateWithLifecycle()
     val useBlur = false
     val backdrop = rememberMaterial3BlurBackdrop(useBlur)

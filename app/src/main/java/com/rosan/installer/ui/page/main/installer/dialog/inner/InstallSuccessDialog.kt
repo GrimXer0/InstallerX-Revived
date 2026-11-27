@@ -59,8 +59,11 @@ fun installSuccessDialog(viewModel: InstallerViewModel): DialogParams {
     val effectivePrimaryEntity = selectedEntities?.filterIsInstance<AppEntity.BaseEntity>()?.firstOrNull()
         ?: selectedEntities?.filterIsInstance<AppEntity.ModuleEntity>()?.firstOrNull()
 
+    val isRootAuthorizer = config.authorizer == com.rosan.installer.domain.settings.model.config.Authorizer.Root ||
+        config.authorizer == com.rosan.installer.domain.settings.model.config.Authorizer.Customize
     val isXposedModule =
-        settings.detectXposedModule &&
+        isRootAuthorizer &&
+            settings.detectXposedModule &&
             if (effectivePrimaryEntity is AppEntity.BaseEntity) effectivePrimaryEntity.isXposedModule else false
     val hasPrivilege = config.isPrivileged(deviceCapabilityProvider)
 

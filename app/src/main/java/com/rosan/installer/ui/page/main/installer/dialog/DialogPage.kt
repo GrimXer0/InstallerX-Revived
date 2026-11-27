@@ -20,10 +20,7 @@ import com.rosan.installer.ui.page.main.installer.InstallerViewModel
 import com.rosan.installer.ui.page.main.installer.components.PositionDialog
 import com.rosan.installer.ui.page.main.installer.dialog.inner.ModuleInstallSheetContent
 import com.rosan.installer.ui.page.main.widget.util.InstallerEventCollector
-import com.rosan.installer.ui.theme.InstallerMaterialExpressiveTheme
 import com.rosan.installer.ui.theme.InstallerTheme
-import com.rosan.installer.ui.theme.LocalInstallerColorScheme
-import com.rosan.installer.ui.theme.material.dynamicColorScheme
 import com.rosan.installer.ui.util.WindowBlurEffect
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
@@ -34,24 +31,7 @@ fun DialogPage(session: InstallerSessionRepository, viewModel: InstallerViewMode
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val stage = uiState.stage
     val viewSettings = uiState.viewSettings
-    val temporarySeedColor = uiState.seedColor
     val useBlur = viewSettings.useBlur
-
-    val globalColorScheme = InstallerTheme.colorScheme
-    val isDark = InstallerTheme.isDark
-    val paletteStyle = InstallerTheme.paletteStyle
-    val colorSpec = InstallerTheme.colorSpec
-
-    val activeColorScheme = remember(temporarySeedColor, globalColorScheme, isDark, paletteStyle) {
-        temporarySeedColor?.let {
-            dynamicColorScheme(
-                keyColor = it,
-                isDark = isDark,
-                style = paletteStyle,
-                colorSpec = colorSpec,
-            )
-        } ?: globalColorScheme
-    }
 
     LaunchedEffect(session.id) {
         viewModel.dispatch(InstallerViewAction.CollectSession(session))
@@ -59,15 +39,7 @@ fun DialogPage(session: InstallerSessionRepository, viewModel: InstallerViewMode
 
     InstallerEventCollector(viewModel)
 
-    CompositionLocalProvider(
-        LocalInstallerColorScheme provides activeColorScheme,
-    ) {
-        InstallerMaterialExpressiveTheme(
-            colorScheme = activeColorScheme,
-            darkTheme = isDark,
-            compatStatusBarColor = false,
-        ) {
-            val colorScheme = InstallerTheme.colorScheme
+    val colorScheme = InstallerTheme.colorScheme
             // Handle InstallingModule state: Show ModalBottomSheet
             if (stage is InstallerStage.InstallingModule) {
                 // Do NOT create a local variable for isDismissible here.
@@ -148,6 +120,4 @@ fun DialogPage(session: InstallerSessionRepository, viewModel: InstallerViewMode
                     centerButton = dialogInnerWidget(params.buttons),
                 )
             }
-        }
-    }
 }

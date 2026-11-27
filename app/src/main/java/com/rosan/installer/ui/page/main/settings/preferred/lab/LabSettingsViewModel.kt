@@ -19,6 +19,7 @@ class LabSettingsViewModel(appSettingsRepo: AppSettingsRepository, private val u
 
     val state: StateFlow<LabSettingsState> = appSettingsRepo.preferencesFlow.map { prefs ->
         LabSettingsState(
+            authorizer = prefs.authorizer,
             labRootEnableModuleFlash = prefs.labRootEnableModuleFlash,
             labRootShowModuleArt = prefs.labRootShowModuleArt,
             labRootMode = prefs.labRootMode,

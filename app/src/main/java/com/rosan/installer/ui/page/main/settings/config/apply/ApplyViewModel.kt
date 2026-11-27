@@ -139,15 +139,16 @@ class ApplyViewModel(
         filtered.sortedWith(finalComparator)
     }.flowOn(Dispatchers.Default)
 
+    val displayIcons: StateFlow<Map<String, ImageBitmap?>> = _displayIcons
+
     // Intermediate state to avoid exceeding combine's argument limit
-    private data class UiStateData(val applyPrefs: ApplyPrefs, val search: String, val icons: Map<String, ImageBitmap?>)
+    private data class UiStateData(val applyPrefs: ApplyPrefs, val search: String)
 
     private val uiStateFlow = combine(
         applyPrefsFlow,
         _search,
-        _displayIcons,
-    ) { prefs, search, icons ->
-        UiStateData(prefs, search, icons)
+    ) { prefs, search ->
+        UiStateData(prefs, search)
     }
 
     // Combine all flows to generate the final UI state
@@ -164,7 +165,6 @@ class ApplyViewModel(
             apps = apps,
             appEntities = appEntities,
             checkedApps = checkedApps,
-            displayIcons = uiData.icons,
             orderType = orderType,
             orderInReverse = uiData.applyPrefs.orderInReverse,
             selectedFirst = uiData.applyPrefs.selectedFirst,

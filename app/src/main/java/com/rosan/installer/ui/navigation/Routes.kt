@@ -20,9 +20,6 @@ sealed interface Route {
     data object Main : Route
 
     @Serializable
-    data object Theme : Route
-
-    @Serializable
     data object Network : Route
 
     @Serializable

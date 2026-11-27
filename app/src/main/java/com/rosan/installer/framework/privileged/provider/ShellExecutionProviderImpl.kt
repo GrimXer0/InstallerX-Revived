@@ -19,7 +19,7 @@ class ShellExecutionProviderImpl(private val capabilityProvider: DeviceCapabilit
         return withContext(Dispatchers.IO) {
             if (config.authorizer == Authorizer.Root || config.authorizer == Authorizer.Customize) {
                 val shellParts = if (config.authorizer == Authorizer.Customize) {
-                    requireCustomizeAuthorizer(config.customizeAuthorizer).trim().split("\\s+".toRegex())
+                    requireCustomizeAuthorizer(config.customizeAuthorizer).trim().split(WHITESPACE_REGEX)
                 } else {
                     listOf(SHELL_ROOT, SU_ARGS)
                 }
@@ -54,5 +54,9 @@ class ShellExecutionProviderImpl(private val capabilityProvider: DeviceCapabilit
             }
             result
         }
+    }
+
+    private companion object {
+        val WHITESPACE_REGEX = Regex("\\s+")
     }
 }

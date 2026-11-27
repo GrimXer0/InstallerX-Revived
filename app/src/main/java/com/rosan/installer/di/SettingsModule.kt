@@ -13,7 +13,6 @@ import com.rosan.installer.data.settings.local.room.InstallerRoom
 import com.rosan.installer.data.settings.provider.PrivilegedProviderImpl
 import com.rosan.installer.data.settings.provider.SystemAppProviderImpl
 import com.rosan.installer.data.settings.provider.SystemEnvProviderImpl
-import com.rosan.installer.data.settings.provider.ThemeStateProviderImpl
 import com.rosan.installer.data.settings.repository.AppRepositoryImpl
 import com.rosan.installer.data.settings.repository.AppSettingsRepositoryImpl
 import com.rosan.installer.data.settings.repository.BackupRepositoryImpl
@@ -24,7 +23,6 @@ import com.rosan.installer.domain.history.usecase.RecordOperationHistoryUseCase
 import com.rosan.installer.domain.settings.provider.PrivilegedProvider
 import com.rosan.installer.domain.settings.provider.SystemAppProvider
 import com.rosan.installer.domain.settings.provider.SystemEnvProvider
-import com.rosan.installer.domain.settings.provider.ThemeStateProvider
 import com.rosan.installer.domain.settings.repository.AppRepository
 import com.rosan.installer.domain.settings.repository.AppSettingsRepository
 import com.rosan.installer.domain.settings.repository.BackupRepository
@@ -98,12 +96,6 @@ val settingsModule = module {
     singleOf(::SystemEnvProviderImpl) { bind<SystemEnvProvider>() }
     singleOf(::SystemAppProviderImpl) { bind<SystemAppProvider>() }
     singleOf(::PrivilegedProviderImpl) { bind<PrivilegedProvider>() }
-    single<ThemeStateProvider> {
-        ThemeStateProviderImpl(
-            appSettingsRepo = get<AppSettingsRepository>(),
-            appScope = get(named("AppScope")),
-        )
-    }
 
     // UseCases
     factoryOf(::GetResolvedConfigUseCase)

@@ -7,38 +7,23 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import com.rosan.installer.domain.session.repository.InstallerSessionRepository
-import com.rosan.installer.domain.settings.model.preferences.ThemeState
-import com.rosan.installer.domain.settings.provider.ThemeStateProvider
 import com.rosan.installer.ui.page.main.installer.InstallerPage
 import com.rosan.installer.ui.theme.InstallerTheme
 import com.rosan.installer.ui.theme.isPhoneDevice
 import com.rosan.installer.ui.util.requestPortraitOrientationOnPhoneSafely
-import org.koin.compose.koinInject
 
 @Composable
-fun InstallerActivityContent(session: InstallerSessionRepository, themeStateProvider: ThemeStateProvider = koinInject()) {
-    val uiState by themeStateProvider.themeStateFlow.collectAsState(initial = ThemeState())
-    if (!uiState.isLoaded) return
-
+fun InstallerActivityContent(session: InstallerSessionRepository) {
     val context = LocalContext.current
     val isPhone = context.isPhoneDevice
     LaunchedEffect(context, isPhone) {
         (context as? Activity)?.requestPortraitOrientationOnPhoneSafely(isPhone)
     }
 
-    InstallerTheme(
-        themeMode = uiState.themeMode,
-        paletteStyle = uiState.paletteStyle,
-        colorSpec = uiState.colorSpec,
-        useDynamicColor = uiState.useDynamicColor,
-        seedColor = Color(uiState.seedColor),
-    ) {
+    InstallerTheme {
         Box(modifier = Modifier.fillMaxSize()) {
             InstallerPage(session)
         }

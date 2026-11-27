@@ -16,7 +16,6 @@ import com.rosan.installer.domain.device.provider.PermissionChecker
 import com.rosan.installer.domain.session.model.ProgressEntity
 import com.rosan.installer.domain.session.repository.InstallerSessionManager
 import com.rosan.installer.domain.session.repository.InstallerSessionRepository
-import com.rosan.installer.domain.settings.provider.ThemeStateProvider
 import com.rosan.installer.framework.auth.BiometricAuthBridge
 import com.rosan.installer.ui.common.permission.PermissionRequester
 import com.rosan.installer.util.toast
@@ -35,7 +34,6 @@ class UninstallerActivity :
         const val EXTRA_PACKAGE_NAME = "package_name"
     }
 
-    private val themeStateProvider by inject<ThemeStateProvider>()
     private val sessionManager by inject<InstallerSessionManager>()
     private var session: InstallerSessionRepository? = null
     private var job: Job? = null
@@ -232,7 +230,7 @@ class UninstallerActivity :
                 return@setContent
             }
 
-            InstallerActivityContent(session = currentSession, themeStateProvider = themeStateProvider)
+            InstallerActivityContent(session = currentSession)
         }
     }
 }

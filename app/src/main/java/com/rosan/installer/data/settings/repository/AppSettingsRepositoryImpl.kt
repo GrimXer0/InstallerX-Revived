@@ -16,13 +16,8 @@ import com.rosan.installer.domain.settings.model.preferences.AppPreferences
 import com.rosan.installer.domain.settings.model.preferences.GithubUpdateChannel
 import com.rosan.installer.domain.settings.model.preferences.HttpProfile
 import com.rosan.installer.domain.settings.model.preferences.NetworkAppNameSource
-import com.rosan.installer.domain.settings.model.preferences.PredictiveBackAnimation
-import com.rosan.installer.domain.settings.model.preferences.PredictiveBackExitDirection
 import com.rosan.installer.domain.settings.model.preferences.RootMode
 import com.rosan.installer.domain.settings.model.preferences.SmartAuthorizerPreferences
-import com.rosan.installer.domain.settings.model.preferences.theme.PaletteStyle
-import com.rosan.installer.domain.settings.model.preferences.theme.ThemeColorSpec
-import com.rosan.installer.domain.settings.model.preferences.theme.ThemeMode
 import com.rosan.installer.domain.settings.repository.AppSettingsRepository
 import com.rosan.installer.domain.settings.repository.BooleanSetting
 import com.rosan.installer.domain.settings.repository.IntSetting
@@ -40,6 +35,35 @@ class AppSettingsRepositoryImpl(
     capabilityProvider: DeviceCapabilityProvider,
     appScope: CoroutineScope,
 ) : AppSettingsRepository {
+
+    private val namedPackageListCache = HashMap<Preferences.Key<String>, Pair<String?, List<NamedPackage>>>(4)
+    private val sharedUidListCache = HashMap<Preferences.Key<String>, Pair<String?, List<SharedUid>>>(2)
+
+    private fun parseCachedNamedPackageList(
+        prefs: androidx.datastore.preferences.core.Preferences,
+        key: Preferences.Key<String>,
+        default: List<NamedPackage>,
+    ): List<NamedPackage> {
+        val raw = prefs[key]
+        val cached = namedPackageListCache[key]
+        if (cached != null && cached.first == raw) return cached.second
+        val parsed = appDataStore.parseNamedPackageList(prefs, key, default)
+        namedPackageListCache[key] = raw to parsed
+        return parsed
+    }
+
+    private fun parseCachedSharedUidList(
+        prefs: androidx.datastore.preferences.core.Preferences,
+        key: Preferences.Key<String>,
+        default: List<SharedUid>,
+    ): List<SharedUid> {
+        val raw = prefs[key]
+        val cached = sharedUidListCache[key]
+        if (cached != null && cached.first == raw) return cached.second
+        val parsed = appDataStore.parseSharedUidList(prefs, key, default)
+        sharedUidListCache[key] = raw to parsed
+        return parsed
+    }
 
     // Replaced brittle combine(listOf(...)) with a safe mapping from the raw Preferences flow.
     override val preferencesFlow: Flow<AppPreferences> = appDataStore.data.map { prefs ->
@@ -100,23 +124,23 @@ class AppSettingsRepositoryImpl(
             detectXposedModule = prefs[AppDataStore.DETECT_XPOSED_MODULE] ?: true,
             quickOpenLSPosed = prefs[AppDataStore.QUICK_OPEN_LSPOSED] ?: true,
 
-            // Lists require synchronous parsing functions from AppDataStore
-            managedInstallerPackages = appDataStore.parseNamedPackageList(
+            // Lists are memoized by raw JSON string to avoid re-parsing on unrelated preference writes
+            managedInstallerPackages = parseCachedNamedPackageList(
                 prefs,
                 AppDataStore.MANAGED_INSTALLER_PACKAGES_LIST,
                 AppDataStore.DEFAULT_MANAGED_INSTALLER_PACKAGES,
             ),
-            managedBlacklistPackages = appDataStore.parseNamedPackageList(
+            managedBlacklistPackages = parseCachedNamedPackageList(
                 prefs,
                 AppDataStore.MANAGED_BLACKLIST_PACKAGES_LIST,
                 emptyList(),
             ),
-            managedSharedUserIdBlacklist = appDataStore.parseSharedUidList(
+            managedSharedUserIdBlacklist = parseCachedSharedUidList(
                 prefs,
                 AppDataStore.MANAGED_SHARED_USER_ID_BLACKLIST,
                 emptyList(),
             ),
-            managedSharedUserIdExemptedPackages = appDataStore.parseNamedPackageList(
+            managedSharedUserIdExemptedPackages = parseCachedNamedPackageList(
                 prefs,
                 AppDataStore.MANAGED_SHARED_USER_ID_EXEMPTED_PACKAGES_LIST,
                 emptyList(),
@@ -153,33 +177,8 @@ class AppSettingsRepositoryImpl(
             labEnableAbiOverride = prefs[AppDataStore.LAB_ENABLE_ABI_OVERRIDE] ?: false,
             labTryDifferentArchitecture = prefs[AppDataStore.LAB_TRY_DIFFERENT_ARCHITECTURE] ?: false,
             enableFileLogging = prefs[AppDataStore.ENABLE_FILE_LOGGING] ?: true,
-            // UI State
-            themeMode = ThemeMode.fromValueOrDefault(prefs[AppDataStore.THEME_MODE] ?: ThemeMode.SYSTEM.name),
-            useAmoled = prefs[AppDataStore.THEME_USE_AMOLED] ?: false,
-            paletteStyle = PaletteStyle.fromValueOrDefault(
-                prefs[AppDataStore.THEME_PALETTE_STYLE] ?: PaletteStyle.TonalSpot.name,
-            ),
-            colorSpec = ThemeColorSpec.fromValueOrDefault(prefs[AppDataStore.THEME_COLOR_SPEC] ?: ThemeColorSpec.SPEC_2025.name),
-            useDynamicColor = prefs[AppDataStore.THEME_USE_DYNAMIC_COLOR] ?: true,
-            useMiuixOs4 = prefs[AppDataStore.UI_USE_MIUIX_OS4] ?: false,
-            useMiuixMonet = prefs[AppDataStore.UI_USE_MIUIX_MONET] ?: false,
-            useAppleFloatingBar = prefs[AppDataStore.UI_USE_APPLE_FLOATING_BAR] ?: false,
-            seedColorInt = prefs[AppDataStore.THEME_SEED_COLOR] ?: DEFAULT_SEED_COLOR,
-            wallpaperSeedColorInt = prefs[AppDataStore.THEME_WALLPAPER_SEED_COLOR] ?: 0,
             useDynColorFollowPkgIcon = prefs[AppDataStore.UI_DYN_COLOR_FOLLOW_PKG_ICON] ?: false,
             useDynColorFollowPkgIconForLiveActivity = prefs[AppDataStore.LIVE_ACTIVITY_DYN_COLOR_FOLLOW_PKG_ICON] ?: false,
-            // OS4 always uses blur; retain the stored preference for OS3 and Material 3.
-            useBlur = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-                (
-                    (prefs[AppDataStore.UI_USE_MIUIX] == true && prefs[AppDataStore.UI_USE_MIUIX_OS4] == true) ||
-                        (prefs[AppDataStore.UI_USE_BLUR] ?: true)
-                    ),
-            predictiveBackAnimation = PredictiveBackAnimation.fromValueOrDefault(
-                prefs[AppDataStore.PREDICTIVE_BACK_ANIMATION] ?: PredictiveBackAnimation.MIUIX.value,
-            ),
-            predictiveBackExitDirection = PredictiveBackExitDirection.fromValueOrDefault(
-                prefs[AppDataStore.PREDICTIVE_BACK_EXIT_DIRECTION] ?: PredictiveBackExitDirection.ALWAYS_RIGHT.value,
-            ),
         )
     }.shareIn(
         scope = appScope,
@@ -223,9 +222,6 @@ class AppSettingsRepositoryImpl(
     override suspend fun updateUninstallFlags(transform: (Int) -> Int) = appDataStore.updateUninstallFlags(transform)
 
     private fun stringKey(setting: StringSetting): Preferences.Key<String> = when (setting) {
-        StringSetting.ThemeMode -> AppDataStore.THEME_MODE
-        StringSetting.ThemePaletteStyle -> AppDataStore.THEME_PALETTE_STYLE
-        StringSetting.ThemeColorSpec -> AppDataStore.THEME_COLOR_SPEC
         StringSetting.Authorizer -> AppDataStore.AUTHORIZER
         StringSetting.CustomizeAuthorizer -> AppDataStore.CUSTOMIZE_AUTHORIZER
         StringSetting.ApplyOrderType -> AppDataStore.APPLY_ORDER_TYPE
@@ -233,8 +229,6 @@ class AppSettingsRepositoryImpl(
         StringSetting.LabHttpProfile -> AppDataStore.LAB_HTTP_PROFILE
         StringSetting.NetworkAppNameSource -> AppDataStore.NETWORK_APP_NAME_SOURCE
         StringSetting.NetworkSourceMode -> AppDataStore.NETWORK_SOURCE_MODE
-        StringSetting.PredictiveBackAnimation -> AppDataStore.PREDICTIVE_BACK_ANIMATION
-        StringSetting.PredictiveBackExitDirection -> AppDataStore.PREDICTIVE_BACK_EXIT_DIRECTION
         StringSetting.GithubUpdateChannel -> AppDataStore.GITHUB_UPDATE_CHANNEL
         StringSetting.CustomGithubProxyUrl -> AppDataStore.CUSTOM_GITHUB_PROXY_URL
         StringSetting.InstallerBiometricAuthMode -> AppDataStore.INSTALLER_REQUIRE_BIOMETRIC_AUTH
@@ -242,8 +236,6 @@ class AppSettingsRepositoryImpl(
     }
 
     private fun intKey(setting: IntSetting): Preferences.Key<Int> = when (setting) {
-        IntSetting.ThemeSeedColor -> AppDataStore.THEME_SEED_COLOR
-        IntSetting.ThemeWallpaperSeedColor -> AppDataStore.THEME_WALLPAPER_SEED_COLOR
         IntSetting.ShowMiIslandBlockingInterval -> AppDataStore.SHOW_MI_ISLAND_BLOCKING_INTERVAL_MS
         IntSetting.NotificationSuccessAutoClearSeconds -> AppDataStore.NOTIFICATION_SUCCESS_AUTO_CLEAR_SECONDS
         IntSetting.CloseSessionCountdown -> AppDataStore.CLOSE_SESSION_COUNTDOWN
@@ -257,20 +249,6 @@ class AppSettingsRepositoryImpl(
             AppDataStore.NETWORK_SOURCE_MODE_WARNING_ACKNOWLEDGED
 
         BooleanSetting.NetworkLoadAppIcon -> AppDataStore.NETWORK_LOAD_APP_ICON
-
-        BooleanSetting.UiUseBlur -> AppDataStore.UI_USE_BLUR
-
-        BooleanSetting.ThemeUseAmoled -> AppDataStore.THEME_USE_AMOLED
-
-        BooleanSetting.ThemeUseDynamicColor -> AppDataStore.THEME_USE_DYNAMIC_COLOR
-
-        BooleanSetting.UiUseMiuix -> AppDataStore.UI_USE_MIUIX
-
-        BooleanSetting.UiUseMiuixOs4 -> AppDataStore.UI_USE_MIUIX_OS4
-
-        BooleanSetting.UiUseMiuixMonet -> AppDataStore.UI_USE_MIUIX_MONET
-
-        BooleanSetting.UiUseAppleFloatingBar -> AppDataStore.UI_USE_APPLE_FLOATING_BAR
 
         BooleanSetting.UiDynColorFollowPkgIcon -> AppDataStore.UI_DYN_COLOR_FOLLOW_PKG_ICON
 

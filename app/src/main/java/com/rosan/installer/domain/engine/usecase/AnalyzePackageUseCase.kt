@@ -53,18 +53,13 @@ class AnalyzePackageUseCase(
 
         if (results.isEmpty()) return@coroutineScope emptyList()
 
-        val rootMode = appSettingsRepo.preferencesFlow.first().labRootMode
-        val enrichedResults = enrichInstalledModuleInfo(config, results, rootMode)
+        val prefs = appSettingsRepo.preferencesFlow.first()
+        val enrichedResults = enrichInstalledModuleInfo(config, results, prefs.labRootMode)
 
-        // 2. Fetch user preferences regarding dynamic colors
-        val useDynamicColor = appSettingsRepo.getBoolean(BooleanSetting.UiDynColorFollowPkgIcon, false).first()
-        val useDynamicColorForLiveActivity = appSettingsRepo.getBoolean(
-            BooleanSetting.LiveActivityDynColorFollowPkgIcon,
-            false,
-        ).first()
-        val preferSystemIcon = appSettingsRepo.getBoolean(BooleanSetting.PreferSystemIconForInstall, false).first()
+        val useDynamicColorForLiveActivity = prefs.useDynColorFollowPkgIconForLiveActivity
+        val preferSystemIcon = prefs.preferSystemIcon
 
-        // 3. Prepare display icons during analysis so UI stages can consume stable visual data.
+        // 2. Prepare display icons during analysis so UI stages can consume stable visual data.
         enrichedResults.map { res ->
             async {
                 if (!isActive) throw CancellationException()
@@ -86,7 +81,7 @@ class AnalyzePackageUseCase(
                     preferSystemIcon = preferSystemIcon,
                 )
 
-                val color = if (useDynamicColor || useDynamicColorForLiveActivity) {
+                val color = if (useDynamicColorForLiveActivity) {
                     appIconRepository.extractColorFromBitmap(displayIcon)
                 } else {
                     null

@@ -91,7 +91,7 @@ class InstallerViewModel(
     ) { local, prefs ->
         local.copy(
             viewSettings = local.viewSettings.copy(
-                useBlur = prefs.useBlur,
+                useBlur = false,
                 closeSessionCountDown = prefs.closeSessionCountDown,
                 hideIdenticalComparisons = prefs.hideIdenticalInstallComparisons,
                 showExtendedMenu = prefs.showDialogInstallExtendedMenu,

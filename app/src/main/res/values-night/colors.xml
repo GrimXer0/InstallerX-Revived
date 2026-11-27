@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <color name="ic_launcher_background">#303030</color>
-    <color name="ic_launcher_foreground_primary">#B0D18A</color>
-    <color name="ic_launcher_foreground_secondary">#E1F0D0</color>
-    <color name="ic_launcher_foreground_accent">#FFB4AB</color>
+    <color name="ic_launcher_background">#FFFFFFFF</color>
+    <color name="ic_launcher_foreground_primary">#FF3B9A00</color>
+    <color name="ic_launcher_foreground_secondary">#FF1B5E00</color>
+    <color name="ic_launcher_foreground_accent">#FFE51C14</color>
 
 </resources>

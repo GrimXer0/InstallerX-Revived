@@ -35,7 +35,7 @@ class LocalModuleInstallerRepoImpl : ModuleInstallerRepository {
         // If customizing, we still need to split user input (e.g. "su -c") to ensure ProcessBuilder works correctly.
         // If default, we directly concatenate the constants (SHELL_ROOT + SU_ARGS).
         val shellParts = if (config.authorizer == Authorizer.Customize) {
-            requireCustomizeAuthorizer(config.customizeAuthorizer).trim().split("\\s+".toRegex())
+            requireCustomizeAuthorizer(config.customizeAuthorizer).trim().split(WHITESPACE_REGEX)
         } else {
             listOf(SHELL_ROOT, SU_ARGS)
         }
@@ -90,4 +90,8 @@ class LocalModuleInstallerRepoImpl : ModuleInstallerRepository {
             process?.destroy()
         }
     }.flowOn(Dispatchers.IO)
+
+    private companion object {
+        val WHITESPACE_REGEX = Regex("\\s+")
+    }
 }

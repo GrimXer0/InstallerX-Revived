@@ -71,7 +71,7 @@ class InstalledModuleInfoProviderImpl(private val capabilityProvider: DeviceCapa
 
     private fun executeLocal(config: ConfigModel, command: Array<String>): String? {
         val shellParts = if (config.authorizer == Authorizer.Customize) {
-            requireCustomizeAuthorizer(config.customizeAuthorizer).trim().split("\\s+".toRegex())
+            requireCustomizeAuthorizer(config.customizeAuthorizer).trim().split(WHITESPACE_REGEX)
         } else {
             listOf(SHELL_ROOT, SU_ARGS)
         }
@@ -242,3 +242,5 @@ private fun Decoder.jsonPrimitiveOrNull(): JsonPrimitive? = try {
 } catch (_: SerializationException) {
     null
 }
+
+private val WHITESPACE_REGEX = Regex("\\s+")

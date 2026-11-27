@@ -54,19 +54,27 @@ class CertificateFormatter {
     }.getOrNull()
 
     private fun ByteArray.digestHex(algorithm: String): String {
-        val digest = MessageDigest.getInstance(algorithm)
-        return digest.digest(this).joinToString("") { "%02x".format(it) }
+        val digest = MessageDigest.getInstance(algorithm).digest(this)
+        val chars = CharArray(digest.size * 2)
+        for (i in digest.indices) {
+            val v = digest[i].toInt() and 0xFF
+            chars[i * 2] = HEX_CHARS[v ushr 4]
+            chars[i * 2 + 1] = HEX_CHARS[v and 0x0F]
+        }
+        return String(chars)
     }
 
-    private fun java.util.Date.formatUtc(): String {
-        val formatter = SimpleDateFormat("yyyy-MM-dd HH:mm:ss 'UTC'", Locale.US)
-        formatter.timeZone = TimeZone.getTimeZone("UTC")
-        return formatter.format(this)
-    }
+    private fun java.util.Date.formatUtc(): String = utcDateFormat.get()!!.format(this)
 
     private companion object {
         const val SHA_1 = "SHA-1"
         const val SHA_256 = "SHA-256"
         const val UNKNOWN = "Unknown"
+        val HEX_CHARS = "0123456789abcdef".toCharArray()
+        val utcDateFormat = ThreadLocal.withInitial {
+            SimpleDateFormat("yyyy-MM-dd HH:mm:ss 'UTC'", Locale.US).apply {
+                timeZone = TimeZone.getTimeZone("UTC")
+            }
+        }
     }
 }

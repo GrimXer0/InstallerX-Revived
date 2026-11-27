@@ -54,16 +54,6 @@ class UninstallResolver(
             resolvedConfig
         }
 
-        val color = if (appSettingsRepo.getBoolean(BooleanSetting.UiDynColorFollowPkgIcon, false).first()) {
-            getAppColor(
-                sessionId = sessionId,
-                packageName = packageName,
-                preferSystemIcon = true,
-            )
-        } else {
-            null
-        }
-
         return Result(
             config = config,
             uninstallInfo = UninstallInfo(
@@ -78,7 +68,7 @@ class UninstallResolver(
                     packageInfo.versionCode.toLong()
                 },
                 isArchived = isArchived,
-                seedColor = color,
+                seedColor = null,
             ),
         )
     }

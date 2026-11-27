@@ -13,7 +13,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
-import com.rosan.installer.domain.settings.model.preferences.ThemeState
 import com.rosan.installer.ui.page.main.settings.SettingsSharedViewModel
 import com.rosan.installer.ui.page.main.settings.config.apply.ApplyPage
 import com.rosan.installer.ui.page.main.settings.config.edit.EditPage
@@ -27,12 +26,11 @@ import com.rosan.installer.ui.page.main.settings.preferred.installer.dialog.Dial
 import com.rosan.installer.ui.page.main.settings.preferred.installer.notification.NotificationSettingsPage
 import com.rosan.installer.ui.page.main.settings.preferred.lab.LabPage
 import com.rosan.installer.ui.page.main.settings.preferred.network.NetworkPage
-import com.rosan.installer.ui.page.main.settings.preferred.theme.ThemeSettingsPage
 import com.rosan.installer.ui.page.main.settings.preferred.uninstaller.UninstallerGlobalSettingsPage
 import org.koin.androidx.compose.koinViewModel
 
 @Composable
-fun InstallerNavContainer(uiState: ThemeState) {
+fun InstallerNavContainer() {
     val sharedViewModel: SettingsSharedViewModel = koinViewModel(
         viewModelStoreOwner = LocalActivity.current as ComponentActivity,
     )
@@ -55,7 +53,7 @@ fun InstallerNavContainer(uiState: ThemeState) {
             label = "InstallerNavContainer",
         ) { route ->
             when (route) {
-                is Route.Main -> Material3MainPageWrapper(uiState, sharedViewModel)
+                is Route.Main -> Material3MainPageWrapper(sharedViewModel)
 
                 is Route.EditConfig -> EditPage(
                     id = if (route.id != -1L) route.id else null,
@@ -67,8 +65,6 @@ fun InstallerNavContainer(uiState: ThemeState) {
                 is Route.About -> AboutPage(useBlur)
 
                 is Route.OpenSourceLicense -> OpenSourceLicensePage(useBlur)
-
-                is Route.Theme -> ThemeSettingsPage()
 
                 is Route.Network -> NetworkPage(useBlur)
 
