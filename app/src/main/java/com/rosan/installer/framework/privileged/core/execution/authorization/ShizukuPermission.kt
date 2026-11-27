@@ -2,7 +2,9 @@
 // Copyright (C) 2023-2026 iamr0s, InstallerX Revived contributors
 package com.rosan.installer.framework.privileged.core.execution.authorization
 
+import android.content.Context
 import android.content.pm.PackageManager
+import com.hamondev.shevery.api.SheveryPrivilege
 import com.rosan.installer.BuildConfig
 import com.rosan.installer.domain.privileged.exception.PrivilegedException
 import com.rosan.installer.domain.privileged.model.PrivilegedErrorType
@@ -10,12 +12,18 @@ import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.first
+import org.koin.core.context.GlobalContext
 import rikka.shizuku.Shizuku
 import rikka.sui.Sui
 
 suspend fun <T> requireShizukuPermissionGranted(action: suspend () -> T): T {
     callbackFlow {
         Sui.init(BuildConfig.APPLICATION_ID)
+        if (!Shizuku.pingBinder()) {
+            GlobalContext.getOrNull()?.getOrNull<Context>()?.let { context ->
+                SheveryPrivilege.connectFast(context)
+            }
+        }
         if (Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED) {
             if (Shizuku.pingBinder()) {
                 send(Unit)

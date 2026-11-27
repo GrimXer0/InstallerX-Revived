@@ -244,8 +244,8 @@ dependencies {
     implementation(libs.koin.compose)
     implementation(libs.koin.compose.viewmodel)
 
-    implementation(libs.rikka.shizuku.api)
-    implementation(libs.rikka.shizuku.provider)
+    implementation(libs.shevery.api)
+    implementation(libs.shevery.provider)
 
     implementation(libs.appiconloader)
 
@@ -259,17 +259,6 @@ dependencies {
 
     // log
     implementation(libs.timber)
-
-    // miuix
-    implementation(libs.miuix.core)
-    implementation(libs.miuix.ui)
-    implementation(libs.miuix.material)
-    implementation(libs.miuix.blur)
-    implementation(libs.miuix.glass)
-    implementation(libs.miuix.glass.icons)
-    implementation(libs.miuix.preference)
-    implementation(libs.miuix.icons)
-    implementation(libs.miuix.navigation)
 
     // okhttp
     implementation(platform(libs.okhttp.bom))

@@ -102,7 +102,7 @@ object ShizukuHook : KoinComponent {
     val hookedAppOpsBinder: IBinder? by lazy {
         Timber.tag("ShizukuHook").d("Creating on-demand hooked AppOps Binder...")
         runCatching {
-            ShizukuBinderWrapper(SystemServiceHelper.getSystemService(Context.APP_OPS_SERVICE))
+            SystemServiceHelper.getSystemService(Context.APP_OPS_SERVICE)?.let { ShizukuBinderWrapper(it) }
         }.onFailure { error ->
             Timber.tag("ShizukuHook").e(error, "Failed to create hooked AppOps Binder")
         }.getOrNull()

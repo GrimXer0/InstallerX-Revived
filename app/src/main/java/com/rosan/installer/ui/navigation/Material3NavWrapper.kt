@@ -30,8 +30,7 @@ data class NavigationTab(val icon: ImageVector, val label: String)
 @Composable
 fun Material3MainPageWrapper(uiState: ThemeState, sharedViewModel: SettingsSharedViewModel) {
     val sharedState by sharedViewModel.state.collectAsStateWithLifecycle()
-    val useBlur = uiState.useBlur
-    val useFloatingBottomBar = uiState.useAppleFloatingBar
+    val useBlur = false
     val backdrop = rememberMaterial3BlurBackdrop(useBlur)
 
     val configRepo = koinInject<ConfigRepository>()
@@ -95,7 +94,6 @@ fun Material3MainPageWrapper(uiState: ThemeState, sharedViewModel: SettingsShare
             mainPagerState = mainPagerState,
             tabs = tabs,
             useBlur = useBlur,
-            useFloatingBottomBar = useFloatingBottomBar,
             backdrop = backdrop,
         )
     } else {
@@ -104,7 +102,6 @@ fun Material3MainPageWrapper(uiState: ThemeState, sharedViewModel: SettingsShare
             mainPagerState = mainPagerState,
             tabs = tabs,
             useBlur = useBlur,
-            useFloatingBottomBar = useFloatingBottomBar,
             backdrop = backdrop,
             isMedium = isMedium,
         )

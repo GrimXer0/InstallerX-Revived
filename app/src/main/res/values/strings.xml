@@ -26,8 +26,8 @@
     <string name="home_stat_profiles">Profiles</string>
     <string name="home_label_lsp_link">Looking for a module?</string>
     <string name="home_lsp_inxlocker_title" translatable="false">InxLocker</string>
-    <string name="shizuku_not_authorized">Please grant permission to access Sui or Shizuku</string>
-    <string name="shizuku_not_available">Please activate Sui or Shizuku</string>
+    <string name="shizuku_not_authorized">Please grant permission to access Sui, Shizuku, or Shevery</string>
+    <string name="shizuku_not_available">Please activate Sui, Shizuku, or Shevery</string>
     <string name="dhizuku_not_authorized">Please grant permission to access Dhizuku</string>
     <string name="dhizuku_not_available">Please activate Dhizuku</string>
     <string name="config">Profiles</string>
@@ -772,7 +772,7 @@
     <string name="exception_uninstall_failed_used_shared_library">Uninstallation blocked because the app is used as a shared library</string>
     <string name="exception_uninstall_failed_app_pinned">Uninstallation blocked because the app is pinned</string>
     <string name="exception_package_manager_name_not_found">Package name not found</string>
-    <string name="exception_shizuku_not_work">Please activate Sui or Shizuku and grant permission</string>
+    <string name="exception_shizuku_not_work">Please activate Sui, Shizuku, or Shevery and grant permission</string>
     <string name="exception_dhizuku_not_work">Please activate Dhizuku and grant permission</string>
     <string name="exception_dhizuku_dead_service">Dhizuku remote service died</string>
     <string name="exception_root_not_work">Couldn\'t access root</string>

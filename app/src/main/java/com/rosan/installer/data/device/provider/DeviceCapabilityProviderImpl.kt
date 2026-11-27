@@ -11,6 +11,7 @@ import android.os.SystemProperties
 import android.provider.Settings
 import android.text.TextUtils
 import androidx.core.net.toUri
+import com.hamondev.shevery.api.SheveryPrivilege
 import com.rosan.dhizuku.api.Dhizuku
 import com.rosan.installer.core.bitmask.hasFlag
 import com.rosan.installer.core.device.model.Manufacturer
@@ -206,6 +207,9 @@ class DeviceCapabilityProviderImpl(private val context: Context, private val ref
         // Run IPC methods in IO thread to prevent UI stutter
         scope.launch(Dispatchers.IO) {
             try {
+                if (!Shizuku.pingBinder()) {
+                    SheveryPrivilege.connectFast(context)
+                }
                 if (Shizuku.pingBinder()) {
                     val mode = ShizukuMode.fromUid(Shizuku.getUid())
                     _shizukuModeFlow.value = mode

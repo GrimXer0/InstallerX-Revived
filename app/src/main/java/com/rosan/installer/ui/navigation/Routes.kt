@@ -3,14 +3,13 @@
 package com.rosan.installer.ui.navigation
 
 import kotlinx.serialization.Serializable
-import top.yukonga.miuix.kmp.nav.core.NavKey
 
 /**
  * Type-safe navigation keys for Navigation.
- * Each destination is a NavKey (data object/data class) and can be saved/restored in the back stack.
+ * Each destination is a Route (data object/data class) in the back stack.
  */
 @Serializable
-sealed interface Route : NavKey {
+sealed interface Route {
     @Serializable
     data object About : Route
 

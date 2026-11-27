@@ -20,14 +20,13 @@ splashScreen = "1.2.0"
 material3 = "1.5.0-rc01"
 room = "3.0.3"
 ktx-serialization = "1.13.0"
-rikka-shizuku = "13.1.5"
+shevery-api = "14.6.4"
 koin-bom = "4.2.2"
 datastore = "1.3.0"
 aboutLibraries = "15.3.0"
 appiconloader = "1.5.0"
 androidx-annotation = "1.11.0"
 timber = "5.0.1"
-miuix = "0.9.4-9d4b9c85-SNAPSHOT"
 okhttp = "5.5.1"
 monetcompat = "0.4.1"
 materialKolor = "6.0.0"
@@ -110,10 +109,10 @@ koin-android = { group = "io.insert-koin", name = "koin-android" }
 koin-compose = { group = "io.insert-koin", name = "koin-androidx-compose" }
 koin-compose-viewmodel = { group = "io.insert-koin", name = "koin-compose-viewmodel" }
 
-# Rikka Shizuku
-# https://github.com/RikkaApps/Shizuku-API
-rikka-shizuku-api = { group = "dev.rikka.shizuku", name = "api", version.ref = "rikka-shizuku" }
-rikka-shizuku-provider = { group = "dev.rikka.shizuku", name = "provider", version.ref = "rikka-shizuku" }
+# Shevery API (Shizuku-compatible)
+# https://github.com/HmnDev-Tech/Shevery-API
+shevery-api = { group = "com.hamondev.shevery.api", name = "api", version.ref = "shevery-api" }
+shevery-provider = { group = "com.hamondev.shevery.api", name = "provider", version.ref = "shevery-api" }
 
 # AppIconLoader
 appiconloader = { module = "me.zhanghai.android.appiconloader:appiconloader", version.ref = "appiconloader" }
@@ -129,17 +128,6 @@ aboutlibraries-compose-m3 = { module = "com.mikepenz:aboutlibraries-compose-m3",
 
 # log
 timber = { group = "com.jakewharton.timber", name = "timber", version.ref = "timber" }
-
-# miuix
-miuix-core = { group = "top.yukonga.miuix.kmp", name = "miuix-core-android", version.ref = "miuix" }
-miuix-ui = { group = "top.yukonga.miuix.kmp", name = "miuix-ui-android", version.ref = "miuix" }
-miuix-material = { group = "top.yukonga.miuix.kmp", name = "miuix-material-android", version.ref = "miuix" }
-miuix-blur = { group = "top.yukonga.miuix.kmp", name = "miuix-blur-android", version.ref = "miuix" }
-miuix-glass = { group = "top.yukonga.miuix.kmp", name = "miuix-glass-android", version.ref = "miuix" }
-miuix-glass-icons = { group = "top.yukonga.miuix.kmp", name = "miuix-glass-icons-android", version.ref = "miuix" }
-miuix-preference = { group = "top.yukonga.miuix.kmp", name = "miuix-preference-android", version.ref = "miuix" }
-miuix-icons = { group = "top.yukonga.miuix.kmp", name = "miuix-icons-android", version.ref = "miuix" }
-miuix-navigation = { group = "top.yukonga.miuix.kmp", name = "miuix-nav-android", version.ref = "miuix" }
 
 # okhttp
 okhttp = { group = "com.squareup.okhttp3", name = "okhttp" }

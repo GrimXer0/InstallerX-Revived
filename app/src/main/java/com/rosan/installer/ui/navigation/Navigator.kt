@@ -2,21 +2,18 @@
 // Copyright (C) 2026 InstallerX Revived contributors
 package com.rosan.installer.ui.navigation
 
+import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.runtime.staticCompositionLocalOf
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
 import timber.log.Timber
-import top.yukonga.miuix.kmp.nav.core.NavBackStack
-import top.yukonga.miuix.kmp.nav.core.NavKey
 
-// kang from KernelSU manager
-// with some modify (anti reenter page) from ReSukiSU manager
-class Navigator(val backStack: NavBackStack) {
+class Navigator(val backStack: SnapshotStateList<Route>) {
     private val resultBus = mutableMapOf<String, MutableSharedFlow<Any>>()
 
-    // Push a key onto the back stack.
-    fun push(key: NavKey) {
+    // Push a route onto the back stack.
+    fun push(key: Route) {
         if (backStack.lastOrNull() == key) {
             Timber.tag("Navigator").i("Trying push current page to backStack again, ignore!")
             return
@@ -24,8 +21,8 @@ class Navigator(val backStack: NavBackStack) {
         backStack.add(key)
     }
 
-    // Replace the top key, or push if the stack is empty.
-    fun replace(key: NavKey) {
+    // Replace the top route, or push if the stack is empty.
+    fun replace(key: Route) {
         if (backStack.isNotEmpty()) {
             backStack[backStack.lastIndex] = key
         } else {
@@ -33,8 +30,8 @@ class Navigator(val backStack: NavBackStack) {
         }
     }
 
-    // Replace the backstack with a new list of keys if the stack is not empty.
-    fun replaceAll(keys: List<NavKey>) {
+    // Replace the backstack with a new list of routes if the stack is not empty.
+    fun replaceAll(keys: List<Route>) {
         if (keys.isEmpty()) {
             return
         }
@@ -46,7 +43,7 @@ class Navigator(val backStack: NavBackStack) {
 
     private var lastPopTime = 0L
 
-    // Pop the top key if present.
+    // Pop the top route if present.
     fun pop() {
         val currentTime = System.currentTimeMillis()
         if (currentTime - lastPopTime < 100) {
@@ -60,8 +57,8 @@ class Navigator(val backStack: NavBackStack) {
         backStack.removeLastOrNull()
     }
 
-    // Pop until predicate matches the top key.
-    fun popUntil(predicate: (NavKey) -> Boolean) {
+    // Pop until predicate matches the top route.
+    fun popUntil(predicate: (Route) -> Boolean) {
         while (backStack.isNotEmpty() && !predicate(backStack.last())) {
             backStack.removeAt(backStack.lastIndex)
         }
@@ -89,8 +86,8 @@ class Navigator(val backStack: NavBackStack) {
         ensureChannel(requestKey).resetReplayCache()
     }
 
-    // Get current NavKey on the back stack.
-    fun current(): NavKey? = backStack.lastOrNull()
+    // Get current Route on the back stack.
+    fun current(): Route? = backStack.lastOrNull()
 
     // Get current size of back stack.
     fun backStackSize(): Int = backStack.size

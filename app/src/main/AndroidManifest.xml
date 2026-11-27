@@ -44,15 +44,14 @@
         android:name="android.permission.MANAGE_APP_OPS_MODES"
         tools:ignore="ProtectedPermissions" />
     <uses-permission android:name="com.rosan.dhizuku.permission.API" />
+    <uses-permission android:name="moe.shizuku.manager.permission.API_V23" />
 
     <uses-sdk tools:overrideLibrary="
         rikka.shizuku.api,
         rikka.shizuku.provider,
         rikka.shizuku.shared,
         rikka.shizuku.aidl,
-        com.xzakota.hyper.notification.focus,
-        top.yukonga.miuix.kmp.blur,
-        top.yukonga.miuix.kmp.glass
+        com.xzakota.hyper.notification.focus
     " />
 
     <application
@@ -204,6 +203,13 @@
         </service>
 
         <provider
+            android:name="com.hamondev.shevery.api.SheveryProvider"
+            android:authorities="${applicationId}.shevery"
+            android:enabled="true"
+            android:exported="true"
+            android:multiprocess="false" />
+
+        <provider
             android:name="rikka.shizuku.ShizukuProvider"
             android:authorities="${applicationId}.shizuku"
             android:enabled="true"
@@ -237,6 +243,10 @@
                     android:host="46789" />
             </intent-filter>
         </receiver>
+
+        <meta-data
+            android:name="moe.shizuku.client.V3_SUPPORT"
+            android:value="true" />
 
         <meta-data
             android:name="app_description_title"

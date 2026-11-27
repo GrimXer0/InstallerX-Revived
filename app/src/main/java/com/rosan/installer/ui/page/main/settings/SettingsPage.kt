@@ -54,20 +54,16 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.rosan.installer.ui.icons.AppIcons
-import com.rosan.installer.ui.library.FloatingBottomBar
-import com.rosan.installer.ui.library.FloatingBottomBarDefaults
-import com.rosan.installer.ui.library.FloatingBottomBarMode
 import com.rosan.installer.ui.navigation.MainPagerState
 import com.rosan.installer.ui.navigation.NavigationTab
 import com.rosan.installer.ui.page.main.settings.config.all.AllPage
 import com.rosan.installer.ui.page.main.settings.history.HistoryPage
 import com.rosan.installer.ui.page.main.settings.home.HomePage
 import com.rosan.installer.ui.page.main.settings.preferred.PreferredPage
+import com.rosan.installer.ui.theme.LayerBackdrop
 import com.rosan.installer.ui.theme.installerMaterial3BlurEffect
+import com.rosan.installer.ui.theme.layerBackdrop
 import kotlinx.coroutines.launch
-import top.yukonga.miuix.kmp.blur.LayerBackdrop
-import top.yukonga.miuix.kmp.blur.layerBackdrop
-import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
 
 /**
  * Compact Screen Layout (Portrait/Phone)
@@ -79,7 +75,6 @@ fun Material3SettingsCompactLayout(
     mainPagerState: MainPagerState,
     tabs: List<NavigationTab>,
     useBlur: Boolean,
-    useFloatingBottomBar: Boolean,
     backdrop: LayerBackdrop?,
     isMedium: Boolean,
 ) {
@@ -91,25 +86,16 @@ fun Material3SettingsCompactLayout(
         modifier = Modifier.fillMaxSize(),
         contentWindowInsets = WindowInsets(),
         bottomBar = {
-            if (useFloatingBottomBar) {
-                Material3FloatingBottomBar(
-                    mainPagerState = mainPagerState,
-                    tabs = tabs,
-                    configCount = configCount,
-                    backdrop = backdrop,
-                )
-            } else {
-                RowNavigation(
-                    modifier = Modifier.installerMaterial3BlurEffect(backdrop),
-                    windowInsets = navigationWindowInsets,
-                    tabs = tabs,
-                    currentPage = mainPagerState.selectedPage,
-                    onPageChanged = { mainPagerState.animateToPage(it) },
-                    configCount = configCount,
-                    containerColor = if (useBlur) Color.Transparent else BottomAppBarDefaults.containerColor,
-                    isMedium = isMedium,
-                )
-            }
+            RowNavigation(
+                modifier = Modifier.installerMaterial3BlurEffect(backdrop),
+                windowInsets = navigationWindowInsets,
+                tabs = tabs,
+                currentPage = mainPagerState.selectedPage,
+                onPageChanged = { mainPagerState.animateToPage(it) },
+                configCount = configCount,
+                containerColor = BottomAppBarDefaults.containerColor,
+                isMedium = isMedium,
+            )
         },
     ) { paddingValues ->
         Material3SettingsPagerContent(
@@ -135,118 +121,31 @@ fun Material3SettingsWideScreenLayout(
     mainPagerState: MainPagerState,
     tabs: List<NavigationTab>,
     useBlur: Boolean,
-    useFloatingBottomBar: Boolean,
     backdrop: LayerBackdrop?,
 ) {
     val navigationWindowInsets = WindowInsets.safeDrawing.only(
         WindowInsetsSides.Vertical + WindowInsetsSides.Start,
     )
 
-    if (useFloatingBottomBar) {
-        Scaffold(
-            modifier = Modifier.fillMaxSize(),
-            contentWindowInsets = WindowInsets(),
-            bottomBar = {
-                Material3FloatingBottomBar(
-                    mainPagerState = mainPagerState,
-                    tabs = tabs,
-                    configCount = configCount,
-                    backdrop = backdrop,
-                )
-            },
-        ) { paddingValues ->
-            Material3SettingsPagerContent(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .consumeWindowInsets(paddingValues)
-                    .then(backdrop?.let { Modifier.layerBackdrop(backdrop) } ?: Modifier),
-                configCount = configCount,
-                mainPagerState = mainPagerState,
-                tabs = tabs,
-                useBlur = useBlur,
-                outerPadding = paddingValues,
-            )
-        }
-    } else {
-        Row(modifier = Modifier.fillMaxSize()) {
-            ColumnNavigation(
-                windowInsets = navigationWindowInsets,
-                tabs = tabs,
-                currentPage = mainPagerState.selectedPage,
-                onPageChanged = { mainPagerState.animateToPage(it) },
-            )
+    Row(modifier = Modifier.fillMaxSize()) {
+        ColumnNavigation(
+            windowInsets = navigationWindowInsets,
+            tabs = tabs,
+            currentPage = mainPagerState.selectedPage,
+            onPageChanged = { mainPagerState.animateToPage(it) },
+        )
 
-            Material3SettingsPagerContent(
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxSize()
-                    .consumeWindowInsets(navigationWindowInsets.only(WindowInsetsSides.Start))
-                    .then(backdrop?.let { Modifier.layerBackdrop(backdrop) } ?: Modifier),
-                configCount = configCount,
-                mainPagerState = mainPagerState,
-                tabs = tabs,
-                useBlur = useBlur,
-                outerPadding = PaddingValues(0.dp), // Rail navigation doesn't overlay bottom content
-            )
-        }
-    }
-}
-
-@Composable
-private fun Material3FloatingBottomBar(
-    mainPagerState: MainPagerState,
-    tabs: List<NavigationTab>,
-    configCount: Int,
-    backdrop: LayerBackdrop?,
-) {
-    val fallbackBackdrop = rememberLayerBackdrop()
-    val floatingBackdrop = backdrop ?: fallbackBackdrop
-
-    Box(
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        FloatingBottomBar(
-            items = tabs,
+        Material3SettingsPagerContent(
             modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .padding(bottom = 12.dp)
-                .windowInsetsPadding(WindowInsets.navigationBars.only(WindowInsetsSides.Bottom)),
-            selectedIndex = { mainPagerState.selectedPage },
-            onSelected = { index ->
-                mainPagerState.animateToPage(index)
-            },
-            backdrop = floatingBackdrop,
-            mode = if (backdrop != null) FloatingBottomBarMode.Blur else FloatingBottomBarMode.None,
-            colors = FloatingBottomBarDefaults.colors(
-                containerColor = MaterialTheme.colorScheme.surfaceContainer,
-                indicatorColor = MaterialTheme.colorScheme.primary,
-                contentColor = MaterialTheme.colorScheme.onSurface,
-            ),
-            iconContent = { tab, index ->
-                val showBadge = index == 1 && configCount > 1
-
-                BadgedBox(
-                    badge = {
-                        // Badge keeps its own colors defined in ConfigBadge
-                        ConfigBadge(showBadge = showBadge, configCount = configCount)
-                    },
-                ) {
-                    Icon(
-                        imageVector = tab.icon,
-                        contentDescription = null,
-                    )
-                }
-            },
-            labelContent = { tab, _ ->
-                Text(
-                    text = tab.label,
-                    fontSize = 11.sp,
-                    lineHeight = 14.sp,
-                    maxLines = 1,
-                    softWrap = false,
-                    overflow = TextOverflow.Visible,
-                )
-            },
+                .weight(1f)
+                .fillMaxSize()
+                .consumeWindowInsets(navigationWindowInsets.only(WindowInsetsSides.Start))
+                .then(backdrop?.let { Modifier.layerBackdrop(backdrop) } ?: Modifier),
+            configCount = configCount,
+            mainPagerState = mainPagerState,
+            tabs = tabs,
+            useBlur = useBlur,
+            outerPadding = PaddingValues(0.dp), // Rail navigation doesn't overlay bottom content
         )
     }
 }

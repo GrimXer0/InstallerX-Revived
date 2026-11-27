@@ -12,7 +12,7 @@ import androidx.compose.ui.res.stringResource
 import com.rosan.installer.R
 import com.rosan.installer.ui.page.main.settings.preferred.about.AboutEvent
 import com.rosan.installer.ui.page.main.settings.preferred.about.AboutViewModel
-import top.yukonga.miuix.kmp.blur.LayerBackdrop
+import com.rosan.installer.ui.theme.LayerBackdrop
 
 @Composable
 fun UpdateLoadingIndicator(backdrop: LayerBackdrop?, viewModel: AboutViewModel) {

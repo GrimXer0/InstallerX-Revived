@@ -73,10 +73,10 @@ import com.rosan.installer.ui.page.main.widget.setting.SegmentedColumn
 import com.rosan.installer.ui.page.main.widget.setting.SwitchWidget
 import com.rosan.installer.ui.theme.getMaterial3AppBarColor
 import com.rosan.installer.ui.theme.installerMaterial3BlurEffect
+import com.rosan.installer.ui.theme.layerBackdrop
 import com.rosan.installer.ui.theme.material.PresetColors
 import com.rosan.installer.ui.theme.rememberMaterial3BlurBackdrop
 import org.koin.androidx.compose.koinViewModel
-import top.yukonga.miuix.kmp.blur.layerBackdrop
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -171,74 +171,11 @@ fun ThemeSettingsPage(viewModel: ThemeSettingsViewModel = koinViewModel()) {
                 .then(backdrop?.let { Modifier.layerBackdrop(it) } ?: Modifier),
             contentPadding = paddingValues,
         ) {
-            // --- Group 1: UI Style Selection ---
-            item {
-                SegmentedColumn(
-                    title = stringResource(R.string.theme_settings_ui_style),
-                ) {
-                    // Option 1: Google UI
-                    item {
-                        val selected = !uiState.showMiuixUI
-                        val onClick = {
-                            if (uiState.showMiuixUI) {
-                                viewModel.dispatch(ThemeSettingsAction.ChangeUseMiuix(false))
-                            }
-                        }
-                        RadioButtonWidget(
-                            title = stringResource(R.string.theme_settings_google_ui),
-                            description = stringResource(R.string.theme_settings_google_ui_desc),
-                            iconPlaceholder = false,
-                            selected = selected,
-                            onClick = onClick,
-                        )
-                    }
-                    // Option 2: MIUIX UI
-                    item {
-                        val selected = uiState.showMiuixUI
-                        val onClick = {
-                            if (!uiState.showMiuixUI) {
-                                viewModel.dispatch(ThemeSettingsAction.ChangeUseMiuix(true))
-                            }
-                        }
-                        RadioButtonWidget(
-                            title = stringResource(R.string.theme_settings_miuix_ui),
-                            description = stringResource(R.string.theme_settings_miuix_ui_desc),
-                            iconPlaceholder = false,
-                            selected = selected,
-                            onClick = onClick,
-                        )
-                    }
-                    // Option 3: Floating Bottom Bar
-                    item {
-                        SwitchWidget(
-                            iconPlaceholder = false,
-                            title = stringResource(R.string.theme_settings_use_apple_floating_bar),
-                            description = stringResource(R.string.theme_settings_use_apple_floating_bar_desc),
-                            checked = uiState.useAppleFloatingBar,
-                            onCheckedChange = {
-                                viewModel.dispatch(ThemeSettingsAction.SetUseAppleFloatingBar(it))
-                            },
-                        )
-                    }
-                }
-            }
-
-            // --- Group 2: Google UI Options ---
+            // --- Group 1: Material 3 Options ---
             item {
                 SegmentedColumn(
                     title = stringResource(R.string.theme_settings_google_ui),
                 ) {
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                        item {
-                            SwitchWidget(
-                                icon = AppIcons.Blur,
-                                title = stringResource(R.string.theme_settings_use_blur),
-                                description = stringResource(R.string.theme_settings_use_blur_desc),
-                                checked = uiState.useBlur,
-                                onCheckedChange = { viewModel.dispatch(ThemeSettingsAction.SetUseBlur(it)) },
-                            )
-                        }
-                    }
                     item {
                         BaseWidget(
                             icon = Icons.Default.DarkMode,
